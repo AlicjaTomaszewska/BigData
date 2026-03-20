@@ -1,0 +1,23 @@
+Ryzyka Jakości Danych (Data Quality Risks)
+W trakcie budowy systemu zidentyfikowano i zaadresowano trzy kluczowe ryzyka, które mogłyby negatywnie wpłynąć na wiarygodność raportów:
+
+I. Niestabilna Hierarchia Kategorii (Structural Inconsistency)
+Opis: Kolumna źródłowa category_code posiada zmienną strukturę (różna liczba poziomów zagłębienia, np. dwa lub trzy poziomy oddzielone kropką).
+
+Ryzyko: Błędne przypisanie produktów do kategorii lub błędy techniczne podczas próby dzielenia tekstu (parsing).
+
+Rozwiązanie: W warstwie Silver zaimplementowano proces "Flattening" przy użyciu funkcji SPLIT_PART oraz NULLIF. Dane są rozbijane na trzy sztywne poziomy (L1, L2, L3), co zapewnia spójność filtrowania w raportach.
+
+II. Problem Opóźnionych Danych (Late Arriving Data / Out-of-Order Events)
+Opis: W systemach rozproszonych zdarzenia nie zawsze docierają do bazy w kolejności ich wystąpienia. Batch z dzisiejszą datą może zawierać rekordy sprzed dwóch dni (np. z powodu problemów z synchronizacją aplikacji mobilnej użytkownika lub opóźnień w logach serwera).
+
+Ryzyko: Jeśli proces Gold używałby prostego dopisywania danych (INSERT APPEND), raporty za dni poprzednie byłyby niepełne i nigdy nie zostałyby zaktualizowane o te spóźnione rekordy. Prowadzi to do niespójności w raportach historycznych.
+
+Rozwiązanie: Zamiast prostego wstawiania danych, w warstwie Gold zastosowano instrukcję MERGE (Upsert). Dzięki temu system sprawdza datę zdarzenia (REPORT_DATE) i jeśli rekord dla danego dnia i marki już istnieje, aktualizuje go (inkrementuje licznik), zamiast tworzyć nowy lub ignorować spóźnione dane. Zapewnia to, że raporty "puchną" o właściwe dane, nawet jeśli te dotarły z opóźnieniem.
+
+III. Ryzyko Duplikacji Technicznej (Double Processing)
+Opis: Możliwość wielokrotnego uruchomienia tego samego batcha danych (np. przez błąd ludzki lub automatyzacji), co prowadzi do sztucznego zawyżania wyników sprzedaży.
+
+Ryzyko: Prezentowanie zarządowi nieprawdziwych danych o przychodach (np. dwukrotnie wyższa sprzedaż niż w rzeczywistości).
+
+Rozwiązanie: Wprowadzenie wielopoziomowego logowania i kontroli statusów. W warstwie Bronze tabela CM_BATCH_LIST monitoruje statusy paczek ('A', 'Z', 'F'), a w warstwie Gold tabela GOLD_BATCH_LOG sprawdza, czy dany Batch ID został już uwzględniony w raportach przed wykonaniem operacji MERGE.

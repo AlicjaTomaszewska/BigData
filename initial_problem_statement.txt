@@ -1,0 +1,19 @@
+1. Cel Analityczny (Initial Problem Statement)
+Cel projektu:
+Zaprojektowanie i wdrożenie zautomatyzowanego potoku danych (Data Pipeline) w architekturze Medallion, który przekształca surowe logi zdarzeń e-commerce w ustrukturyzowaną bazę wiedzy, gotową do zaawansowanej analityki biznesowej.
+
+Główne cele biznesowe:
+
+Analiza Lejka Sprzedażowego: Monitorowanie ścieżki użytkownika od wyświetlenia produktu (view), przez dodanie do koszyka (cart), aż po finalizację transakcji (purchase).
+
+Optymalizacja Portfela Produktów: Identyfikacja najbardziej dochodowych marek i kategorii produktów przy użyciu metryk takich jak Conversion Rate (współczynnik konwersji) oraz Revenue (przychód).
+
+Efektywność Operacyjna: Zastąpienie kosztownych procesów przeliczania całych zbiorów danych (Full Refresh) na rzecz wydajnego ładowania przyrostowego (Incremental Load).
+
+Pytania biznesowe, na które odpowiada system:
+
+Które kategorie produktów (na różnych poziomach hierarchii) generują najwyższą konwersję?
+
+Jak zmienia się sprzedaż i zachowanie użytkowników w czasie (ujęcie dzienne)?
+
+Które marki są liderami w swoich niszach rynkowych pod kątem rentowności?

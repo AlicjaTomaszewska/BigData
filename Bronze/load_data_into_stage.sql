@@ -1,0 +1,3 @@
+COPY INTO stage_table
+FROM @ECOMMERCE_STAGE/data.csv
+FILE_FORMAT = (TYPE = 'CSV' SKIP_HEADER = 1);
